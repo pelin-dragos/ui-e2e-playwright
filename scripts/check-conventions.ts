@@ -34,11 +34,23 @@ function collect(suite: JsonSuite, into: ListedTest[]): void {
   for (const child of suite.suites ?? []) collect(child, into);
 }
 
-const output = execFileSync("npx", ["playwright", "test", "--list", "--reporter=json"], {
-  encoding: "utf8",
-  shell: process.platform === "win32",
-  maxBuffer: 32 * 1024 * 1024,
-});
+const output = execFileSync(
+  "npx",
+  [
+    "playwright",
+    "test",
+    "--list",
+    "--reporter=json",
+    "--project=chromium",
+    "--project=quarantine",
+    "--project=visual",
+  ],
+  {
+    encoding: "utf8",
+    shell: process.platform === "win32",
+    maxBuffer: 32 * 1024 * 1024,
+  },
+);
 const report = JSON.parse(output) as { suites: JsonSuite[] };
 
 const tests: ListedTest[] = [];

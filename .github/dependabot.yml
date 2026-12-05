@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # Actions are pinned by commit SHA; Dependabot proposes the new SHA and keeps the version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  # npm packages (package-lock.json). Dependencies are pinned to exact versions on purpose
+  # (.npmrc), so every update arrives as a reviewed pull request. Test tools and the browser
+  # driver come separately from the other tools, because a Playwright update also changes the
+  # container image used for the visual baselines.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      playwright:
+        patterns: ["@playwright/*", "@axe-core/*"]
+      tooling:
+        patterns: ["*"]
+        exclude-patterns: ["@playwright/*", "@axe-core/*"]
+    commit-message:
+      prefix: "deps"

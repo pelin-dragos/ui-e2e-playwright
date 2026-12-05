@@ -1,0 +1,30 @@
+name: Flaky test
+description: A test that passes and fails on the same code. The ID of this issue becomes the quarantine ID (FLAKY-nnn).
+labels: [flaky]
+body:
+  - type: input
+    id: test
+    attributes:
+      label: Test
+      description: Case ID and title, for example CAT-003 "sorting by price, low to high, puts the cheapest first".
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Link to the failing run, how many runs in how many (`npm run metrics`), and the error.
+    validations:
+      required: true
+  - type: dropdown
+    id: cause
+    attributes:
+      label: Suspected cause (see docs/flaky-test-policy.md)
+      options:
+        - The test shares state
+        - The test does not wait for the application
+        - The environment is overloaded
+        - The application is unstable
+        - Unknown
+    validations:
+      required: true
