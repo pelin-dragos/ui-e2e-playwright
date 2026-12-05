@@ -1,5 +1,7 @@
 # ui-e2e-playwright
 
+[![CI](https://github.com/pelin-dragos/ui-e2e-playwright/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pelin-dragos/ui-e2e-playwright/actions/workflows/ci.yml)
+
 End-to-end UI tests for [Toolshop 2.0](https://github.com/testsmith-io/practice-software-testing), an open-source practice web shop, written with Playwright and TypeScript.
 
 > **Status: work in progress (stage 5 of 7).** The foundation, the framework core, the critical flows, accessibility, language and responsive checks, a defect register, visual regression, a flaky-test policy and measured run metrics are in place: 38 browser tests plus 4 visual ones pass against the application, and the helpers they stand on are unit tested. The full pipeline and the final documents are built stage by stage; this README grows with them.
@@ -55,6 +57,10 @@ Measured on the development machine, details in [docs/metrics.md](docs/metrics.m
 - **Run time:** 71 s with one worker, 24 s with four. Eight workers are no faster (25 s) and make each test slower, so the default is four locally and two in CI.
 - **Flake rate:** 0 of 38 tests changed result in 33 full runs (retries off). A flake found earlier in the stage, in the accessibility scan of the category page, was a test that did not wait for the page to be fully drawn; it is fixed.
 - **Policy:** [docs/flaky-test-policy.md](docs/flaky-test-policy.md): no retries, no fixed pauses (the linter rejects them), isolation by default, a quarantine capped at three tests.
+
+## CI/CD
+
+Pull requests: lint, types, format, unit tests, conventions check, then the browser tests on Chromium and the visual comparison. `main` and the nightly run: the same on Chromium, Firefox and WebKit, one merged HTML report published to GitHub Pages, and (nightly) repeated runs to look for flaky tests. Details and the reasons, including why the suite is not sharded, are in [docs/ci-cd.md](docs/ci-cd.md).
 
 ## Layout
 

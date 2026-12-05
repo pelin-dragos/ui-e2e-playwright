@@ -57,6 +57,21 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
+      // The other two engines run on `main` and nightly (see .github/workflows/ci.yml).
+      name: "firefox",
+      testIgnore: "**/visual/**",
+      testDir: "./tests/e2e",
+      grepInvert: /@quarantine/,
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "webkit",
+      testIgnore: "**/visual/**",
+      testDir: "./tests/e2e",
+      grepInvert: /@quarantine/,
+      use: { ...devices["Desktop Safari"] },
+    },
+    {
       // Flaky tests under investigation. Their failures are reported but do not stop the build.
       name: "quarantine",
       testDir: "./tests/e2e",
