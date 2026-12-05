@@ -19,6 +19,9 @@ export default defineConfig({
   // be fixed at once, quarantine the test with an issue (see docs/flaky-test-policy.md, stage 5).
   retries: 0,
 
+  // Should a retry ever be switched on from the command line, a test that needed it still fails.
+  failOnFlakyTests: true,
+
   // The application under test is one API process on this machine: with eight workers the answers
   // slow down until the waits run out, and the failures say nothing about the application. Four
   // workers were measured to keep the waits comfortable; two in CI, where the runner is smaller.
@@ -49,6 +52,15 @@ export default defineConfig({
       name: "chromium",
       testIgnore: "**/visual/**",
       testDir: "./tests/e2e",
+      // Quarantined tests (docs/flaky-test-policy.md) run in their own project below.
+      grepInvert: /@quarantine/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Flaky tests under investigation. Their failures are reported but do not stop the build.
+      name: "quarantine",
+      testDir: "./tests/e2e",
+      grep: /@quarantine/,
       use: { ...devices["Desktop Chrome"] },
     },
     {

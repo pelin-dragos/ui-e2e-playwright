@@ -2,7 +2,7 @@
 
 End-to-end UI tests for [Toolshop 2.0](https://github.com/testsmith-io/practice-software-testing), an open-source practice web shop, written with Playwright and TypeScript.
 
-> **Status: work in progress (stage 4 of 7).** The foundation, the framework core, the critical flows, accessibility, language and responsive checks, a defect register and visual regression are in place: 38 browser tests plus 4 visual ones pass against the application, and the helpers they stand on are unit tested. Parallel runs and flakiness measures, the full pipeline and the final documents are built stage by stage; this README grows with them.
+> **Status: work in progress (stage 5 of 7).** The foundation, the framework core, the critical flows, accessibility, language and responsive checks, a defect register, visual regression, a flaky-test policy and measured run metrics are in place: 38 browser tests plus 4 visual ones pass against the application, and the helpers they stand on are unit tested. The full pipeline and the final documents are built stage by stage; this README grows with them.
 
 ## Quick start
 
@@ -16,6 +16,7 @@ npm test                        # run the end-to-end tests
 npm run test:visual             # visual comparison, inside the Playwright container
 npm run test:unit               # unit tests of the helpers, with a coverage gate
 npm run check:conventions       # every test has a case ID, a risk and a kind
+npm run metrics -- --runs 10    # repeat the suite and report times and flaky tests
 npm run stack:down              # stop and clean up
 ```
 
@@ -46,6 +47,14 @@ npm run stack:down              # stop and clean up
 - **Known defects are expected failures.** `docs/defects.md` is the register (`UI-DEF-nnn`). Each defect has a test that asserts the correct behaviour and is marked as an expected failure: it fails today, and starts failing the build the day the defect is fixed. `check:conventions` keeps the register and the tests in step.
 - **Visual baselines are made in the container only.** Fonts and anti-aliasing differ between operating systems, so `npm run test:visual:update` runs inside the official Playwright image (same version as the dependency) and the baselines it writes are the only ones accepted. The visual tests are not part of `npm test`.
 - **Secrets are masked** before they reach an error message or a report.
+
+## Metrics
+
+Measured on the development machine, details in [docs/metrics.md](docs/metrics.md):
+
+- **Run time:** 71 s with one worker, 24 s with four. Eight workers are no faster (25 s) and make each test slower, so the default is four locally and two in CI.
+- **Flake rate:** 0 of 38 tests changed result in 33 full runs (retries off). A flake found earlier in the stage, in the accessibility scan of the category page, was a test that did not wait for the page to be fully drawn; it is fixed.
+- **Policy:** [docs/flaky-test-policy.md](docs/flaky-test-policy.md): no retries, no fixed pauses (the linter rejects them), isolation by default, a quarantine capped at three tests.
 
 ## Layout
 

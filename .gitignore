@@ -9,3 +9,4 @@ blob-report/
 # Local settings
 .env
 coverage/
+.metrics/

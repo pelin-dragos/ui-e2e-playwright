@@ -39,8 +39,13 @@ export default tseslint.config(
   {
     // Rules that keep UI tests stable: no fixed sleeps, no focused tests, no
     // conditional logic inside a test body.
-    files: ["tests/e2e/**/*.ts"],
+    files: ["tests/e2e/**/*.ts", "tests/visual/**/*.ts"],
     ...playwright.configs["flat/recommended"],
+    rules: {
+      ...playwright.configs["flat/recommended"].rules,
+      // A fixed pause is a guess about timing; the policy is to wait for the application.
+      "playwright/no-wait-for-timeout": "error",
+    },
   },
   {
     // Unit-test fakes must match async interfaces without having anything to await.

@@ -43,3 +43,13 @@ export function metaForDefect(
     ],
   };
 }
+
+/** Puts a flaky test in quarantine: it leaves the main run and runs in its own, whose failures
+ * do not stop the build. A tracking ID and a reason are required (`conventions.ts`), and at most
+ * `MAX_QUARANTINED` tests may be quarantined. See docs/flaky-test-policy.md. */
+export function quarantined(details: TestMeta, issue: string, reason: string): TestMeta {
+  return {
+    tag: [...details.tag, "@quarantine"],
+    annotation: [...details.annotation, { type: "quarantine", description: `${issue}: ${reason}` }],
+  };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkConventions, checkRegister, type ListedTest } from "../../src/conventions.ts";
-import { meta, metaForDefect } from "../../src/meta.ts";
+import { meta, metaForDefect, quarantined } from "../../src/meta.ts";
 
 function listed(title: string, details: ReturnType<typeof meta>, file = "a.spec.ts"): ListedTest {
   return { title, file, tags: details.tag, annotations: details.annotation };
@@ -97,6 +97,52 @@ describe("meta", () => {
         { type: "risk", description: "high" },
       ],
     });
+  });
+});
+
+describe("quarantine", () => {
+  const flaky = (n: number) =>
+    listed(
+      `t${String(n)}`,
+      quarantined(
+        meta(`AUTH-00${String(n)}`, "low", "regression"),
+        "FLAKY-001",
+        "fails one run in ten",
+      ),
+    );
+
+  it("accepts a quarantined test with an issue and a reason", () => {
+    expect(checkConventions([flaky(1)])).toEqual([]);
+  });
+
+  it("flags a note that has no issue ID or no real reason", () => {
+    const test = flaky(1);
+    const annotations = test.annotations.map((a) =>
+      a.type === "quarantine" ? { ...a, description: "later" } : a,
+    );
+    expect(checkConventions([{ ...test, annotations }]).join(" ")).toMatch(/quarantine note/);
+  });
+
+  it("flags the tag without the note, and the note without the tag", () => {
+    const test = flaky(1);
+    const noNote = {
+      ...test,
+      annotations: test.annotations.filter((a) => a.type !== "quarantine"),
+    };
+    const noTag = { ...test, tags: test.tags.filter((t) => t !== "@quarantine") };
+    expect(checkConventions([noNote]).join(" ")).toMatch(
+      /both the @quarantine tag and a quarantine note/,
+    );
+    expect(checkConventions([noTag]).join(" ")).toMatch(
+      /both the @quarantine tag and a quarantine note/,
+    );
+  });
+
+  it("stops at the cap", () => {
+    expect(checkConventions([flaky(1), flaky(2), flaky(3)])).toEqual([]);
+    expect(checkConventions([flaky(1), flaky(2), flaky(3), flaky(4)]).join(" ")).toMatch(
+      /cap is 3/,
+    );
   });
 });
 

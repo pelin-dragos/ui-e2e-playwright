@@ -12,6 +12,13 @@ export type Risk = (typeof RISKS)[number];
 export const KINDS = ["smoke", "regression", "negative"] as const;
 export type Kind = (typeof KINDS)[number];
 
+/** Tags that are not a kind: a quarantined test also carries a kind. */
+const EXTRA_TAGS = ["quarantine"] as const;
+
+/** At most this many tests may be quarantined at once. More means the policy is failing. */
+export const MAX_QUARANTINED = 3;
+
+const QUARANTINE_NOTE = /^FLAKY-\d{3}: \S.{9,}$/;
 const CASE_ID = /^[A-Z]{2,5}-\d{3}$/;
 const DEFECT_ID = /^UI-DEF-\d{3}$/;
 
@@ -75,8 +82,27 @@ export function checkConventions(tests: readonly ListedTest[]): string[] {
       );
     }
     for (const tag of test.tags) {
-      if (!(KINDS as readonly string[]).includes(tag.replace(/^@/, ""))) {
+      const name = tag.replace(/^@/, "");
+      if (
+        !(KINDS as readonly string[]).includes(name) &&
+        !(EXTRA_TAGS as readonly string[]).includes(name)
+      ) {
         problems.push(`${describe(test)} has an unknown tag "${tag}"`);
+      }
+    }
+
+    const quarantines = test.annotations.filter((a) => a.type === "quarantine");
+    const tagged = test.tags.some((t) => t.replace(/^@/, "") === "quarantine");
+    if (tagged !== quarantines.length > 0) {
+      problems.push(
+        `${describe(test)} needs both the @quarantine tag and a quarantine note, or neither`,
+      );
+    }
+    for (const note of quarantines) {
+      if (!QUARANTINE_NOTE.test(note.description ?? "")) {
+        problems.push(
+          `${describe(test)} has a quarantine note that is not like "FLAKY-001: reason of at least ten characters"`,
+        );
       }
     }
 
@@ -96,6 +122,15 @@ export function checkConventions(tests: readonly ListedTest[]): string[] {
         );
       }
     }
+  }
+
+  const quarantined = tests.filter((t) =>
+    t.annotations.some((a) => a.type === "quarantine"),
+  ).length;
+  if (quarantined > MAX_QUARANTINED) {
+    problems.push(
+      `${String(quarantined)} tests are quarantined; the cap is ${String(MAX_QUARANTINED)}. Fix or delete some first.`,
+    );
   }
   return problems;
 }
