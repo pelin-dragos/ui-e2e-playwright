@@ -61,6 +61,13 @@ for (let i = 1; i <= runs; i += 1) {
   const report = JSON.parse(readFileSync(file, "utf8"));
   const tests = [];
   for (const suite of report.suites) flatten(suite, suite.file, tests);
+  // A run that executed nothing is a broken run, not a clean one: say why instead of reporting zeros.
+  if (tests.length === 0) {
+    throw new Error(
+      `Run ${String(i)} found no tests. Playwright said:
+${(result.stderr ?? "").slice(-1500)}${(result.stdout ?? "").slice(0, 500)}`,
+    );
+  }
   perRun.push({
     wallMs: report.stats.duration,
     startedAt: Date.parse(report.stats.startTime),
