@@ -2,7 +2,7 @@
 
 End-to-end UI tests for [Toolshop 2.0](https://github.com/testsmith-io/practice-software-testing), an open-source practice web shop, written with Playwright and TypeScript.
 
-> **Status: work in progress (stage 1 of 7).** The foundation is in place: one command starts the application, one test passes. The framework, the flows and the pipeline are built stage by stage; this README grows with them.
+> **Status: work in progress (stage 2 of 7).** The foundation and the framework core are in place: one command starts the application, five tests pass against it, and the helpers they stand on are unit tested. The critical flows, accessibility and visual checks, and the full pipeline are built stage by stage; this README grows with them.
 
 ## Quick start
 
@@ -12,7 +12,9 @@ Requirements: Node 22, Docker, Git.
 npm ci                          # install pinned dependencies
 npx playwright install chromium # the browser the tests drive
 npm run stack:up                # clone Toolshop 2.0, build, start API + database + UI, seed data
-npm test                        # run the tests
+npm test                        # run the end-to-end tests
+npm run test:unit               # unit tests of the helpers, with a coverage gate
+npm run check:conventions       # every test has a case ID, a risk and a kind
 npm run stack:down              # stop and clean up
 ```
 
@@ -32,11 +34,23 @@ npm run stack:down              # stop and clean up
 - **The stack is repeated here** instead of shared with the API test project, so each project starts with one command on its own.
 - **`data-test` is the test id attribute.** The application marks its elements with it (about 240 distinct values), so tests locate elements by `getByTestId` rather than by CSS.
 - **No retries.** A retry hides instability.
+- **A test owns its data.** Each test registers its own customer through the API and deletes it afterwards, even when the test fails. No test signs in as a shared account, so tests run in parallel and in any order.
+- **The UI is used only for what a test is about.** Signing in through the form is tested once; every other test that needs a signed-in customer gets one by placing a token the way the application does (`signedInPage` fixture).
+- **Tokens renew themselves.** Toolshop tokens last five minutes; the administrator client behind the cleanup logs in again shortly before expiry and never retries a rejected token.
+- **Every test is identifiable.** A case ID, a risk level and a kind (`@smoke`, `@regression`, `@negative`) are required, and `npm run check:conventions` fails the build when one is missing or reused.
+- **Secrets are masked** before they reach an error message or a report.
 
 ## Layout
 
 ```
-tests/e2e/             the tests
+tests/e2e/             the end-to-end tests
+tests/unit/            unit tests of the helpers (Vitest)
+src/fixtures.ts        setup and cleanup handed to tests: customer, signed-in page, components
+src/components/        header, login form, product grid (locators and actions, no assertions)
+src/api/               API client, self-renewing token, user operations for data setup
+src/data/              builders for unique test data
+src/meta.ts            case ID, risk and kind of a test
+src/conventions.ts     the rules behind `check:conventions`
 docker/compose.yml     the application under test: API, web server, database, mail catcher, UI
 docker/ui.Dockerfile   builds the Angular UI from the cloned upstream sources
 scripts/toolshop.mjs   fetch (pinned version), up, reset, down

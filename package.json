@@ -5,7 +5,7 @@
   "description": "End-to-end UI tests for Toolshop 2.0 with Playwright and TypeScript",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "stack": "node scripts/toolshop.mjs",
@@ -13,6 +13,8 @@
     "stack:reset": "node scripts/toolshop.mjs reset",
     "stack:down": "node scripts/toolshop.mjs down",
     "test": "playwright test",
+    "test:unit": "vitest run --coverage",
+    "check:conventions": "node scripts/check-conventions.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -30,12 +32,14 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
     "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "eslint-plugin-playwright": "2.12.2",
     "lint-staged": "17.6.3",
     "prettier": "3.10.2",
     "simple-git-hooks": "2.14.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
   }
 }

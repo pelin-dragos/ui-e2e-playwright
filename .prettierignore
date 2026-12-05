@@ -4,3 +4,4 @@ test-results
 blob-report
 .toolshop
 package-lock.json
+coverage/

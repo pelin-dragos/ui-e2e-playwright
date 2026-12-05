@@ -7,7 +7,7 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 const isCi = Boolean(process.env["CI"]);
 
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./tests/e2e",
 
   // Tests are independent, so they can run in parallel. Each test owns its data (stage 2).
   fullyParallel: true,

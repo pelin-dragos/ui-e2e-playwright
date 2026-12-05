@@ -1,0 +1,92 @@
+/* The conventions every test must follow, and the check that enforces them.
+
+   A test that is hard to identify cannot be traced to a risk, a requirement or a defect, and
+   a suite nobody can sort by risk cannot be run in order of importance. So every test carries
+   a case ID, a risk level and a known kind (`smoke` or `regression`), and the check below
+   fails the build when one does not. It reads the list that Playwright itself produces, so
+   it sees exactly the tests that would run. */
+
+export const RISKS = ["high", "medium", "low"] as const;
+export type Risk = (typeof RISKS)[number];
+
+export const KINDS = ["smoke", "regression", "negative"] as const;
+export type Kind = (typeof KINDS)[number];
+
+const CASE_ID = /^[A-Z]{2,5}-\d{3}$/;
+const DEFECT_ID = /^UI-DEF-\d{3}$/;
+
+export interface ListedTest {
+  /** Title, with the file, to locate the test in a message. */
+  readonly title: string;
+  readonly file: string;
+  readonly tags: readonly string[];
+  readonly annotations: readonly { type: string; description?: string | undefined }[];
+}
+
+function describe(test: ListedTest): string {
+  return `${test.file}: "${test.title}"`;
+}
+
+/** Returns one message per broken rule. An empty list means the suite follows the conventions. */
+export function checkConventions(tests: readonly ListedTest[]): string[] {
+  const problems: string[] = [];
+  const seen = new Map<string, ListedTest>();
+
+  for (const test of tests) {
+    const cases = test.annotations.filter((a) => a.type === "case");
+    const risks = test.annotations.filter((a) => a.type === "risk");
+    const defects = test.annotations.filter((a) => a.type === "defect");
+
+    if (cases.length !== 1) {
+      problems.push(`${describe(test)} needs exactly one case ID (found ${String(cases.length)})`);
+    } else {
+      const id = cases[0]?.description ?? "";
+      if (!CASE_ID.test(id)) {
+        problems.push(`${describe(test)} has a case ID that is not like AUTH-001: "${id}"`);
+      } else {
+        const first = seen.get(id);
+        if (first) {
+          problems.push(
+            `${describe(test)} reuses case ID ${id}, already used by ${describe(first)}`,
+          );
+        } else {
+          seen.set(id, test);
+        }
+      }
+    }
+
+    if (risks.length !== 1) {
+      problems.push(
+        `${describe(test)} needs exactly one risk level (found ${String(risks.length)})`,
+      );
+    } else {
+      const risk = risks[0]?.description ?? "";
+      if (!(RISKS as readonly string[]).includes(risk)) {
+        problems.push(`${describe(test)} has an unknown risk "${risk}" (use ${RISKS.join(", ")})`);
+      }
+    }
+
+    const kinds = test.tags.filter((t) =>
+      (KINDS as readonly string[]).includes(t.replace(/^@/, "")),
+    );
+    if (kinds.length === 0) {
+      problems.push(
+        `${describe(test)} needs one of the tags ${KINDS.map((k) => `@${k}`).join(", ")}`,
+      );
+    }
+    for (const tag of test.tags) {
+      if (!(KINDS as readonly string[]).includes(tag.replace(/^@/, ""))) {
+        problems.push(`${describe(test)} has an unknown tag "${tag}"`);
+      }
+    }
+
+    for (const defect of defects) {
+      if (!DEFECT_ID.test(defect.description ?? "")) {
+        problems.push(
+          `${describe(test)} has a defect ID that is not like UI-DEF-001: "${defect.description ?? ""}"`,
+        );
+      }
+    }
+  }
+  return problems;
+}

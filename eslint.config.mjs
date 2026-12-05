@@ -4,7 +4,14 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/", "playwright-report/", "test-results/", "blob-report/", ".toolshop/"],
+    ignores: [
+      "node_modules/",
+      "playwright-report/",
+      "test-results/",
+      "blob-report/",
+      "coverage/",
+      ".toolshop/",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -32,7 +39,12 @@ export default tseslint.config(
   {
     // Rules that keep UI tests stable: no fixed sleeps, no focused tests, no
     // conditional logic inside a test body.
-    files: ["tests/**/*.ts"],
+    files: ["tests/e2e/**/*.ts"],
     ...playwright.configs["flat/recommended"],
+  },
+  {
+    // Unit-test fakes must match async interfaces without having anything to await.
+    files: ["tests/unit/**/*.ts"],
+    rules: { "@typescript-eslint/require-await": "off" },
   },
 );

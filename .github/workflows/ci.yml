@@ -1,7 +1,7 @@
 name: CI
 
-# Stage 1: the minimal pipeline. Lint, types and format on one job; the end-to-end test against
-# a freshly built Toolshop on another. Sharding, browsers, the published report and the nightly
+# Stages 1-2: the minimal pipeline. Lint, types, format, unit tests and the conventions check on
+# one job; the end-to-end tests against a freshly built Toolshop on another. Sharding, browsers, the published report and the nightly
 # run come in stage 6.
 
 on:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, types and format
+    name: Lint, types, format and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +33,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
+      - run: npm run test:unit
 
   e2e:
     name: End-to-end tests
@@ -46,6 +47,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Every test has a case ID, a risk and a kind
+        run: npm run check:conventions
       - name: Start Toolshop (API, database, UI)
         run: npm run stack:up
       - run: npm test
