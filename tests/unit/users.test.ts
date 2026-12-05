@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApiClient, type HttpContextLike } from "../../src/api/client.ts";
-import { deleteCustomer, login, registerCustomer } from "../../src/api/users.ts";
+import {
+  deleteCustomer,
+  deleteCustomerByEmail,
+  login,
+  registerCustomer,
+} from "../../src/api/users.ts";
 import { buildRegistration } from "../../src/data/factories.ts";
 
 function fakeContext(status: number, body: string) {
@@ -52,15 +57,50 @@ describe("registerCustomer", () => {
 });
 
 describe("deleteCustomer", () => {
-  it("deletes by id and expects 204", async () => {
+  it("deletes by id and reports that it did", async () => {
     const { context, fetch } = fakeContext(204, "");
-    await deleteCustomer(new ApiClient(context), "01ABC");
+    expect(await deleteCustomer(new ApiClient(context), "01ABC")).toBe(true);
     expect(fetch.mock.calls[0]?.[0]).toBe("/users/01ABC");
     expect(fetch.mock.calls[0]?.[1].method).toBe("DELETE");
   });
 
-  it("raises when the customer could not be deleted", async () => {
+  it("reports false, without raising, for a customer who has orders", async () => {
+    const { context } = fakeContext(
+      409,
+      '{"message":"Seems like this customer is used elsewhere."}',
+    );
+    expect(await deleteCustomer(new ApiClient(context), "01ABC")).toBe(false);
+  });
+
+  it("raises on any other answer", async () => {
     const { context } = fakeContext(403, "{}");
-    await expect(deleteCustomer(new ApiClient(context), "01ABC")).rejects.toThrow(/expected 204/);
+    await expect(deleteCustomer(new ApiClient(context), "01ABC")).rejects.toThrow(
+      /expected 204 or 409/,
+    );
+  });
+});
+
+describe("deleteCustomerByEmail", () => {
+  function sequence(...answers: [number, string][]) {
+    const fetch = vi.fn<HttpContextLike["fetch"]>(async () => {
+      const [status, body] = answers.shift() ?? [500, ""];
+      return { status: () => status, text: async () => body };
+    });
+    return { context: { fetch } satisfies HttpContextLike, fetch };
+  }
+
+  it("finds the exact e-mail and deletes that customer", async () => {
+    const { context, fetch } = sequence(
+      [200, '{"data":[{"id":"1","email":"other@x.test"},{"id":"2","email":"a@x.test"}]}'],
+      [204, ""],
+    );
+    await deleteCustomerByEmail(new ApiClient(context), "a@x.test");
+    expect(fetch.mock.calls[1]?.[0]).toBe("/users/2");
+  });
+
+  it("does nothing when no customer has that e-mail", async () => {
+    const { context, fetch } = sequence([200, '{"data":[]}']);
+    await deleteCustomerByEmail(new ApiClient(context), "a@x.test");
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

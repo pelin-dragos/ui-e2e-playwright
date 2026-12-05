@@ -19,8 +19,14 @@ export default defineConfig({
   // be fixed at once, quarantine the test with an issue (see docs/flaky-test-policy.md, stage 5).
   retries: 0,
 
-  // Locally Playwright picks a number of workers from the cores; in CI two keep the shared runner calm.
-  ...(isCi ? { workers: 2 } : {}),
+  // The application under test is one API process on this machine: with eight workers the answers
+  // slow down until the waits run out, and the failures say nothing about the application. Four
+  // workers were measured to keep the waits comfortable; two in CI, where the runner is smaller.
+  workers: isCi ? 2 : 4,
+
+  // The default wait for an expectation is 5 seconds; the API sometimes needs longer than that
+  // when several tests use it at once (measured: first answers at 1.5 s under load).
+  expect: { timeout: 10_000 },
 
   // The HTML report keeps traces and videos of failed tests; it is never opened automatically.
   reporter: [["list"], ["html", { open: "never" }]],

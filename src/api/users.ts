@@ -59,7 +59,21 @@ export async function registerCustomer(
   };
 }
 
-/** Deletes a customer. Only an administrator may; the API answers 204. */
-export async function deleteCustomer(admin: ApiClient, id: string): Promise<void> {
-  await admin.expect("DELETE", `/users/${id}`, [204]);
+/** Deletes a customer. Only an administrator may; the API answers 204.
+ *
+ * A customer who has placed an order cannot be deleted through the API (409, and invoices have
+ * no delete route). That is not a failed cleanup: it returns `false`, and the leftover goes away
+ * with the disposable stack (`npm run stack:reset`). Any other answer raises. */
+export async function deleteCustomer(admin: ApiClient, id: string): Promise<boolean> {
+  const response = await admin.expect("DELETE", `/users/${id}`, [204, 409]);
+  return response.status === 204;
+}
+
+/** Deletes the customer with this e-mail, for accounts the application created through its own form. Does nothing when there is none. */
+export async function deleteCustomerByEmail(admin: ApiClient, email: string): Promise<void> {
+  const found = (
+    await admin.expect("GET", `/users/search?q=${encodeURIComponent(email)}`, [200])
+  ).json<{ data: { id: string; email: string }[] }>();
+  const user = found.data.find((u) => u.email === email);
+  if (user) await deleteCustomer(admin, user.id);
 }

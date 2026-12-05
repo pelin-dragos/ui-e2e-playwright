@@ -2,7 +2,7 @@
 
 End-to-end UI tests for [Toolshop 2.0](https://github.com/testsmith-io/practice-software-testing), an open-source practice web shop, written with Playwright and TypeScript.
 
-> **Status: work in progress (stage 2 of 7).** The foundation and the framework core are in place: one command starts the application, five tests pass against it, and the helpers they stand on are unit tested. The critical flows, accessibility and visual checks, and the full pipeline are built stage by stage; this README grows with them.
+> **Status: work in progress (stage 3 of 7).** The foundation, the framework core and the critical flows are in place: 19 tests (catalogue, cart, checkout, sign-in, registration, contact, a slice of administration) pass against the application, and the helpers they stand on are unit tested. Accessibility and visual checks, known defects and the full pipeline are built stage by stage; this README grows with them.
 
 ## Quick start
 
@@ -38,6 +38,9 @@ npm run stack:down              # stop and clean up
 - **The UI is used only for what a test is about.** Signing in through the form is tested once; every other test that needs a signed-in customer gets one by placing a token the way the application does (`signedInPage` fixture).
 - **Tokens renew themselves.** Toolshop tokens last five minutes; the administrator client behind the cleanup logs in again shortly before expiry and never retries a rejected token.
 - **Every test is identifiable.** A case ID, a risk level and a kind (`@smoke`, `@regression`, `@negative`) are required, and `npm run check:conventions` fails the build when one is missing or reused.
+- **Four workers locally, two in CI.** The application under test is one API process on the same machine; with eight workers the answers slowed until waits ran out, and the failures said nothing about the application.
+- **Where a test must wait, it waits for the application, not for time.** For example, adding to the cart takes two calls, and the test continues only after the second one answers.
+- **A customer who placed an order stays.** The API has no way to delete an invoice, so it refuses to delete that customer (409). The cleanup accepts exactly that answer and no other; the leftover goes with `npm run stack:reset`.
 - **Secrets are masked** before they reach an error message or a report.
 
 ## Layout

@@ -8,11 +8,14 @@ export class Header {
   /** The customer's name, which opens the account menu. Shown only when signed in. */
   readonly userMenu: Locator;
   readonly signOut: Locator;
+  /** The number on the cart icon. */
+  readonly cartQuantity: Locator;
 
   constructor(page: Page) {
     this.signIn = page.getByTestId("nav-sign-in");
     this.userMenu = page.getByTestId("nav-menu");
     this.signOut = page.getByTestId("nav-sign-out");
+    this.cartQuantity = page.getByTestId("cart-quantity");
   }
 
   async signOutNow(): Promise<void> {
