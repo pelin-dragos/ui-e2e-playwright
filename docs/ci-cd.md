@@ -54,7 +54,13 @@ To apply it:
 gh api repos/pelin-dragos/ui-e2e-playwright/rulesets --method POST --input .github/rulesets/main.json
 ```
 
+## Measured on GitHub's runners
+
+- Pull request, Chromium job: about 5 minutes (browser 20 s, application start 3.5 min, tests 40 s, visual comparison about 40 s).
+- Repeated runs (manual run, 2 workers): 38 tests in 46.5 s per run, 5 runs, 0 of 38 tests changed result. Two workers on the runner take about twice as long as four on the development machine (24 s), which is why the numbers differ from `docs/metrics.md`.
+- First manual run of the repeat step reported "0 tests" and still passed: the visual step runs in a container as root and left files the next Playwright run could not clear. The step now runs before the visual one, and the script fails when a run finds no tests, so an empty result can no longer look clean.
+
 ## Known limits
 
-- The visual baselines were made on one machine (Docker Desktop on Windows). They are compared on GitHub's runners; if the pictures differ by sub-pixel anti-aliasing there, the comparison needs a small tolerance, which is a decision to make from a real difference, not before.
+- The visual baselines were made on one machine (Docker Desktop on Windows) and compared on GitHub's runners: all four pictures matched with no tolerance, in every run so far. If a sub-pixel difference ever appears, a small tolerance is a decision to make from that real difference.
 - The nightly run's repeated-run step uses two workers, matching CI, not the four measured locally.
