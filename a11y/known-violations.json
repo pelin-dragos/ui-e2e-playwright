@@ -1,0 +1,23 @@
+{
+  "/": [
+    { "rule": "aria-hidden-focus", "defect": "UI-DEF-001" },
+    { "rule": "list", "defect": "UI-DEF-005" }
+  ],
+  "/auth/login": [
+    { "rule": "aria-hidden-focus", "defect": "UI-DEF-001" },
+    { "rule": "button-name", "defect": "UI-DEF-002" }
+  ],
+  "/auth/register": [
+    { "rule": "aria-hidden-focus", "defect": "UI-DEF-001" },
+    { "rule": "button-name", "defect": "UI-DEF-002" },
+    { "rule": "list", "defect": "UI-DEF-005" }
+  ],
+  "/contact": [{ "rule": "aria-hidden-focus", "defect": "UI-DEF-001" }],
+  "/category/hand-tools": [
+    { "rule": "aria-hidden-focus", "defect": "UI-DEF-001" },
+    { "rule": "image-alt", "defect": "UI-DEF-003" },
+    { "rule": "list", "defect": "UI-DEF-005" },
+    { "rule": "select-name", "defect": "UI-DEF-004" }
+  ],
+  "/privacy": [{ "rule": "aria-hidden-focus", "defect": "UI-DEF-001" }]
+}

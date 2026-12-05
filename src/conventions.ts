@@ -80,6 +80,15 @@ export function checkConventions(tests: readonly ListedTest[]): string[] {
       }
     }
 
+    const expectedFailures = test.annotations.filter((a) => a.type === "fail");
+    for (const defect of defects) {
+      if (!expectedFailures.some((fail) => fail.description === defect.description)) {
+        problems.push(
+          `${describe(test)} documents ${defect.description ?? "a defect"} but is not an expected failure (use metaForDefect)`,
+        );
+      }
+    }
+
     for (const defect of defects) {
       if (!DEFECT_ID.test(defect.description ?? "")) {
         problems.push(
@@ -87,6 +96,28 @@ export function checkConventions(tests: readonly ListedTest[]): string[] {
         );
       }
     }
+  }
+  return problems;
+}
+
+/** Every defect a test documents must be in the register, and every defect in the register must
+ * have a test: otherwise the register and the suite drift apart. The register lists each
+ * defect as a heading such as `### UI-DEF-001`. */
+export function checkRegister(tests: readonly ListedTest[], register: string): string[] {
+  const inRegister = new Set(
+    [...register.matchAll(/^### +(UI-DEF-[0-9]{3})/gm)].map((m) => m[1] ?? ""),
+  );
+  const inTests = new Set(
+    tests.flatMap((t) =>
+      t.annotations.filter((a) => a.type === "defect").map((a) => a.description ?? ""),
+    ),
+  );
+  const problems: string[] = [];
+  for (const id of inTests) {
+    if (!inRegister.has(id)) problems.push(`${id} has a test but is not in docs/defects.md`);
+  }
+  for (const id of inRegister) {
+    if (!inTests.has(id)) problems.push(`${id} is in docs/defects.md but no test documents it`);
   }
   return problems;
 }

@@ -44,5 +44,27 @@ export default defineConfig({
     video: "retain-on-failure",
   },
 
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      testIgnore: "**/visual/**",
+      testDir: "./tests/e2e",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Compared with baselines made in the Playwright container only (see tests/visual/visual.spec.ts).
+      // Inside the container "localhost" must still reach the application on the host, which is
+      // what the host-resolver rule does; the page's own calls to localhost:8091 depend on it.
+      name: "visual",
+      testDir: "./tests/visual",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: process.env["VISUAL_HOST"]
+            ? [`--host-resolver-rules=MAP localhost ${process.env["VISUAL_HOST"]}`]
+            : [],
+        },
+      },
+    },
+  ],
 });

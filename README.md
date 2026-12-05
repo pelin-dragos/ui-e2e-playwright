@@ -2,7 +2,7 @@
 
 End-to-end UI tests for [Toolshop 2.0](https://github.com/testsmith-io/practice-software-testing), an open-source practice web shop, written with Playwright and TypeScript.
 
-> **Status: work in progress (stage 3 of 7).** The foundation, the framework core and the critical flows are in place: 19 tests (catalogue, cart, checkout, sign-in, registration, contact, a slice of administration) pass against the application, and the helpers they stand on are unit tested. Accessibility and visual checks, known defects and the full pipeline are built stage by stage; this README grows with them.
+> **Status: work in progress (stage 4 of 7).** The foundation, the framework core, the critical flows, accessibility, language and responsive checks, a defect register and visual regression are in place: 38 browser tests plus 4 visual ones pass against the application, and the helpers they stand on are unit tested. Parallel runs and flakiness measures, the full pipeline and the final documents are built stage by stage; this README grows with them.
 
 ## Quick start
 
@@ -13,6 +13,7 @@ npm ci                          # install pinned dependencies
 npx playwright install chromium # the browser the tests drive
 npm run stack:up                # clone Toolshop 2.0, build, start API + database + UI, seed data
 npm test                        # run the end-to-end tests
+npm run test:visual             # visual comparison, inside the Playwright container
 npm run test:unit               # unit tests of the helpers, with a coverage gate
 npm run check:conventions       # every test has a case ID, a risk and a kind
 npm run stack:down              # stop and clean up
@@ -41,13 +42,19 @@ npm run stack:down              # stop and clean up
 - **Four workers locally, two in CI.** The application under test is one API process on the same machine; with eight workers the answers slowed until waits ran out, and the failures said nothing about the application.
 - **Where a test must wait, it waits for the application, not for time.** For example, adding to the cart takes two calls, and the test continues only after the second one answers.
 - **A customer who placed an order stays.** The API has no way to delete an invoice, so it refuses to delete that customer (409). The cleanup accepts exactly that answer and no other; the leftover goes with `npm run stack:reset`.
+- **Accessibility: only a change fails.** An axe scan (WCAG 2.0/2.1 A and AA) runs on six pages. Violations the application already has are listed by page and rule in `a11y/known-violations.json`, each pointing to a defect; the test fails on a new violation and also when a listed one disappears, so the list stays true. It lists rules, not elements, so a new element that breaks a listed rule is not caught.
+- **Known defects are expected failures.** `docs/defects.md` is the register (`UI-DEF-nnn`). Each defect has a test that asserts the correct behaviour and is marked as an expected failure: it fails today, and starts failing the build the day the defect is fixed. `check:conventions` keeps the register and the tests in step.
+- **Visual baselines are made in the container only.** Fonts and anti-aliasing differ between operating systems, so `npm run test:visual:update` runs inside the official Playwright image (same version as the dependency) and the baselines it writes are the only ones accepted. The visual tests are not part of `npm test`.
 - **Secrets are masked** before they reach an error message or a report.
 
 ## Layout
 
 ```
 tests/e2e/             the end-to-end tests
+tests/visual/          visual regression tests and their baselines (container only)
 tests/unit/            unit tests of the helpers (Vitest)
+a11y/                  known accessibility violations, by page and rule
+docs/defects.md        register of known defects
 src/fixtures.ts        setup and cleanup handed to tests: customer, signed-in page, components
 src/components/        header, login form, product grid (locators and actions, no assertions)
 src/api/               API client, self-renewing token, user operations for data setup

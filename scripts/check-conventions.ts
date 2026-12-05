@@ -4,7 +4,8 @@
    what the suite contains, with no second parser to keep in step. */
 
 import { execFileSync } from "node:child_process";
-import { checkConventions, type ListedTest } from "../src/conventions.ts";
+import { readFileSync } from "node:fs";
+import { checkConventions, checkRegister, type ListedTest } from "../src/conventions.ts";
 
 interface JsonTest {
   annotations: { type: string; description?: string }[];
@@ -43,7 +44,10 @@ const report = JSON.parse(output) as { suites: JsonSuite[] };
 const tests: ListedTest[] = [];
 for (const suite of report.suites) collect(suite, tests);
 
-const problems = checkConventions(tests);
+const problems = [
+  ...checkConventions(tests),
+  ...checkRegister(tests, readFileSync("docs/defects.md", "utf8")),
+];
 if (problems.length > 0) {
   console.error(problems.map((p) => `- ${p}`).join("\n"));
   console.error(

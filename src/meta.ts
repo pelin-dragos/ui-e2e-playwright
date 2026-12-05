@@ -23,7 +23,9 @@ export function meta(caseId: string, risk: Risk, ...kinds: Kind[]): TestMeta {
   };
 }
 
-/** The same, for a test that documents a known defect. The ID is checked by `conventions.ts`. */
+/** The same, for a test that documents a known defect. The test is an expected failure: it
+ * asserts the correct behaviour, fails today, and starts failing the build the day the defect
+ * is fixed, which is the signal to move it out of the register. The ID is checked by `conventions.ts`. */
 export function metaForDefect(
   caseId: string,
   risk: Risk,
@@ -31,5 +33,13 @@ export function metaForDefect(
   ...kinds: Kind[]
 ): TestMeta {
   const base = meta(caseId, risk, ...kinds);
-  return { ...base, annotation: [...base.annotation, { type: "defect", description: defectId }] };
+  return {
+    ...base,
+    annotation: [
+      ...base.annotation,
+      { type: "defect", description: defectId },
+      // A special annotation type: Playwright treats the test as an expected failure.
+      { type: "fail", description: defectId },
+    ],
+  };
 }

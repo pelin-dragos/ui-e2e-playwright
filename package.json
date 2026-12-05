@@ -12,14 +12,16 @@
     "stack:up": "node scripts/toolshop.mjs up",
     "stack:reset": "node scripts/toolshop.mjs reset",
     "stack:down": "node scripts/toolshop.mjs down",
-    "test": "playwright test",
+    "test": "playwright test --project=chromium",
     "test:unit": "vitest run --coverage",
     "check:conventions": "node scripts/check-conventions.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "test:visual": "node scripts/visual.mjs",
+    "test:visual:update": "node scripts/visual.mjs update"
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"
@@ -29,6 +31,7 @@
     "*.{ts,mjs}": "eslint"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
     "@types/node": "22.20.7",
