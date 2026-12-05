@@ -1,0 +1,41 @@
+{
+  "name": "ui-e2e-playwright",
+  "version": "0.1.0",
+  "private": true,
+  "description": "End-to-end UI tests for Toolshop 2.0 with Playwright and TypeScript",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "stack": "node scripts/toolshop.mjs",
+    "stack:up": "node scripts/toolshop.mjs up",
+    "stack:reset": "node scripts/toolshop.mjs reset",
+    "stack:down": "node scripts/toolshop.mjs down",
+    "test": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "lint-staged": {
+    "*.{ts,mjs,json,md,yml,yaml}": "prettier --check",
+    "*.{ts,mjs}": "eslint"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "eslint-plugin-playwright": "2.12.2",
+    "lint-staged": "17.6.3",
+    "prettier": "3.10.2",
+    "simple-git-hooks": "2.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

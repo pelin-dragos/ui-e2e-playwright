@@ -1,0 +1,10 @@
+node_modules/
+# Upstream Toolshop sources, cloned at run time by scripts/toolshop.mjs. Never committed:
+# only the MIT-licensed 2.0 tag is used, and its code is not part of this repository.
+.toolshop/
+# Playwright output
+playwright-report/
+test-results/
+blob-report/
+# Local settings
+.env
