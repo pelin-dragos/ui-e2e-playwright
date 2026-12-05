@@ -73,16 +73,18 @@ jobs:
         run: npm run stack:up
       - name: Run the browser tests
         run: npx playwright test --project=${{ matrix.browser }} --reporter=list,blob
-      - name: Visual comparison (inside the Playwright container)
-        # One engine is enough: the pictures do not depend on it being compared three times.
-        if: ${{ matrix.browser == 'chromium' && !cancelled() }}
-        run: npm run test:visual
+      # Before the visual step: that one runs in a container as root and leaves root-owned files
+      # in the working folder, which a later Playwright run as the normal user cannot clear.
       - name: Repeat the suite to look for flaky tests (nightly and manual runs)
         if: ${{ matrix.browser == 'chromium' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         run: |
           npm run metrics -- --runs 5 --workers 2 --out metrics.md || status=$?
           { echo "### Repeated runs (Chromium)"; cat metrics.md; } >> "$GITHUB_STEP_SUMMARY"
           exit "${status:-0}"
+      - name: Visual comparison (inside the Playwright container)
+        # One engine is enough: the pictures do not depend on it being compared three times.
+        if: ${{ matrix.browser == 'chromium' && !cancelled() }}
+        run: npm run test:visual
       - name: Container logs
         if: failure()
         run: docker compose -f docker/compose.yml logs --no-color --tail=300 > container-logs.txt
