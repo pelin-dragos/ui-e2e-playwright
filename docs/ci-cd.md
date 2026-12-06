@@ -4,14 +4,14 @@ One workflow, `.github/workflows/ci.yml`, covers pull requests, `main` and the n
 
 ## Jobs
 
-| Job                                  | When                    | What it proves                                                                                                                                                            |
-| ------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lint, types, format and unit tests   | always                  | ESLint, `tsc`, Prettier, 64 unit tests with a coverage gate, and `check:conventions` (every test has a case ID, a risk and a kind; the defect register matches the tests) |
-| End-to-end tests (chromium)          | always                  | the browser tests against a freshly built application, then the visual comparison in the Playwright container                                                             |
-| End-to-end tests (firefox), (webkit) | `main`, nightly, manual | the same tests on the other two engines                                                                                                                                   |
-| Repeated runs                        | nightly, manual         | 5 more runs of the suite on Chromium; fails if any test changes result (a flaky test), numbers go to the job summary                                                      |
-| Merge the reports                    | always                  | the blob reports of all browsers merged into one HTML report, kept as an artifact for 14 days                                                                             |
-| Publish the report                   | `main`, nightly         | the merged report on GitHub Pages (latest only)                                                                                                                           |
+| Job                                  | When                    | What it proves                                                                                                                                                             |
+| ------------------------------------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint, types, format and unit tests   | always                  | ESLint, `tsc`, Prettier, the unit tests with a coverage gate, and `check:conventions` (every test has a case ID, a risk and a kind; the defect register matches the tests) |
+| End-to-end tests (chromium)          | always                  | the browser tests against a freshly built application, then the visual comparison in the Playwright container                                                              |
+| End-to-end tests (firefox), (webkit) | `main`, nightly, manual | the same tests on the other two engines                                                                                                                                    |
+| Repeated runs                        | nightly, manual         | 5 more runs of the suite on Chromium; fails if any test changes result (a flaky test), numbers go to the job summary                                                       |
+| Merge the reports                    | always                  | the blob reports of all browsers merged into one HTML report, kept as an artifact for 14 days                                                                              |
+| Publish the report                   | `main`, nightly         | the merged report on GitHub Pages (latest only)                                                                                                                            |
 
 `fail-fast` is off: one failing browser does not hide the result of the others.
 

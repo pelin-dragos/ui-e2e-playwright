@@ -1,6 +1,6 @@
 # Metrics
 
-Measured on the development machine (Windows 11, Docker Desktop, Chromium, one API process), against the application started by `npm run stack:up`, with `npm run metrics`. They describe this machine, not CI; CI numbers come with stage 6. Date: 2026-12-05. The suite had 38 browser tests.
+Measured on the development machine (Windows 11, Docker Desktop, Chromium, one API process), against the application started by `npm run stack:up`, with `npm run metrics`. They describe this machine; the numbers measured in CI are in the section "In CI" below. Date: 2026-12-05. The suite had 38 browser tests.
 
 ## Workers: more is not faster here
 
@@ -47,6 +47,15 @@ Four workers cut the run from 71 s to 24 s. Eight give no further gain: the same
 | cart.spec.ts > adding a product puts it in the cart and updates the cart count | 3.7 s |
 
 Accessibility scans and the known-defect tests are a third of the test time together; the slowest single test is the checkout, which goes through five steps and creates an order.
+
+## In CI
+
+Measured on GitHub-hosted runners, with two workers:
+
+- **Pull-request job (Chromium):** about 5 minutes: installing the browser 20 s, starting the application 3 min 29 s, the 38 tests 39 s, then the visual comparison.
+- **Repeated runs (nightly path, run by hand once):** 5 runs of the 38 tests, 46.5 s each, 0 tests changed result.
+- The visual baselines, made on Windows in the Playwright container, matched on the runner with no tolerance.
+- The first real scheduled nightly run has not happened yet at the time of writing.
 
 ## How to reproduce
 
