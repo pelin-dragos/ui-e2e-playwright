@@ -1,0 +1,24 @@
+name: New test case
+description: Propose a browser test
+labels: [test-case]
+body:
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk
+      description: What goes wrong for a user, and why only a browser shows it (see the layer rule in docs/test-strategy.md).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected result
+    validations:
+      required: true
+  - type: dropdown
+    id: risk-level
+    attributes:
+      label: Risk level
+      options: [high, medium, low]
+    validations:
+      required: true
