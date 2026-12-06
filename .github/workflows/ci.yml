@@ -40,6 +40,8 @@ jobs:
       - run: npm run test:unit
       - name: Every test has a case ID, a risk and a kind, and the defect register matches
         run: npm run check:conventions
+      - name: The list of test cases is up to date
+        run: npm run docs:cases -- --check
 
   e2e:
     name: End-to-end tests (${{ matrix.browser }})

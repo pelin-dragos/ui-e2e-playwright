@@ -23,7 +23,8 @@
     "test:visual": "node scripts/visual.mjs",
     "test:visual:update": "node scripts/visual.mjs update",
     "test:quarantine": "playwright test --project=quarantine --pass-with-no-tests",
-    "metrics": "node scripts/metrics.mjs"
+    "metrics": "node scripts/metrics.mjs",
+    "docs:cases": "node scripts/list-cases.ts"
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"
