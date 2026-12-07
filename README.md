@@ -6,6 +6,10 @@ End-to-end UI tests for [Toolshop 2.0](https://github.com/testsmith-io/practice-
 
 **What is in it:** 42 test cases (38 browser tests, 4 visual), each with a case ID, a risk and a kind; accessibility scans with a known-violations policy; a register of 5 application defects, each kept as an expected-failure test; a flaky-test policy with no retries; a CI pipeline that runs three browsers and publishes the report; 66 unit tests of the framework (97.9% statements, 94.6% branches).
 
+![A test buys a product and pays on delivery](docs/assets/checkout.gif)
+
+_One test (CHK-001): a signed-in customer buys a product and pays on delivery. Recorded from a real run; the customer is created through the API, so the test starts at the product page._
+
 - **Report of the last run on `main`:** https://pelin-dragos.github.io/ui-e2e-playwright/
 - **Test cases:** [docs/test-cases.md](docs/test-cases.md) (generated from the tests)
 - **Strategy and decisions:** [docs/test-strategy.md](docs/test-strategy.md), [docs/adr/](docs/adr/README.md)
