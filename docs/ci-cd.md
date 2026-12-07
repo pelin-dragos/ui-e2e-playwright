@@ -64,3 +64,11 @@ gh api repos/pelin-dragos/ui-e2e-playwright/rulesets --method POST --input .gith
 
 - The visual baselines were made on one machine (Docker Desktop on Windows) and compared on GitHub's runners: all four pictures matched with no tolerance, in every run so far. If a sub-pixel difference ever appears, a small tolerance is a decision to make from that real difference.
 - The nightly run's repeated-run step uses two workers, matching CI, not the four measured locally.
+
+## Security scan
+
+A separate workflow, `.github/workflows/security.yml`, calls the reusable scan of
+[security-automation-ci](https://github.com/pelin-dragos/security-automation-ci), pinned to its
+release `v1.0.0`: Semgrep, Trivy and a check for committed secrets, on every pull request and
+on `main`. A new high or critical finding fails it. It is not a required check of the branch
+ruleset. Exceptions are decided in that repository, with an owner, a reason and an expiry date.
